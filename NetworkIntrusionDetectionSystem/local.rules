@@ -1,0 +1,15 @@
+# CodeAlpha NIDS training rules for Suricata.
+# Add this file to the Suricata rules directory and include it in suricata.yaml.
+# These are alert-only rules; they do not block traffic.
+
+# ICMP echo request visibility in a lab.
+alert icmp any any -> $HOME_NET any (msg:"CODEALPHA ICMP Echo Request"; itype:8; sid:1001001; rev:1;)
+
+# HTTP requests for common administrative paths; use only in your own lab.
+alert http any any -> $HOME_NET any (msg:"CODEALPHA HTTP Admin Path Probe"; flow:established,to_server; http.uri; content:"/admin"; nocase; sid:1001002; rev:1;)
+
+# HTTP requests containing a traversal-like URI pattern.
+alert http any any -> $HOME_NET any (msg:"CODEALPHA HTTP Traversal Pattern"; flow:established,to_server; http.uri; content:"../"; sid:1001003; rev:1;)
+
+# Repeated TCP SYN packets from one source to a destination; threshold limits noise.
+alert tcp any any -> $HOME_NET any (msg:"CODEALPHA TCP SYN Burst"; flags:S; flow:stateless; threshold:type both, track by_src, count 30, seconds 10; sid:1001004; rev:1;)
